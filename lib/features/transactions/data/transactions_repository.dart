@@ -69,6 +69,32 @@ class TransactionsRepository {
     if (lines.isNotEmpty) {
       final lineRows = lines.map((l) => l.toInsert(created.id)).toList();
       await _client.from('transaction_lines').insert(lineRows);
+
+      // Mise à jour du stock (en réel, privilégier une RPC ou un Trigger SQL)
+      for (final line in lines) {
+        if (line.productId != null) {
+          try {
+            final productRes = await _client
+                .from('products')
+                .select('stock')
+                .eq('id', line.productId!)
+                .single();
+            final currentStock = (productRes['stock'] as num).toInt();
+            final factor = (header.kind == TransactionKind.sale ||
+                    header.kind == TransactionKind.invoice)
+                ? -1
+                : 1;
+            final newStock = currentStock + (line.quantity * factor);
+
+            await _client
+                .from('products')
+                .update({'stock': newStock}).eq('id', line.productId!);
+          } catch (e) {
+            // On log l'erreur mais on ne bloque pas la création de la transaction
+            print('Erreur mise à jour stock : $e');
+          }
+        }
+      }
     }
 
     final reloadedLines = await getLines(created.id);

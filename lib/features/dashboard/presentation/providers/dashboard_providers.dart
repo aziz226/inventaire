@@ -5,37 +5,34 @@ import '../../../../shared/models/customer_item.dart';
 import '../../../../shared/models/kpi_data.dart';
 import '../../../../shared/models/order_row.dart';
 import '../../../../shared/models/product_item.dart';
-import '../../data/mock/dashboard_mock_data.dart';
+import '../../data/dashboard_repository.dart';
 
-/// Simulates latency so the UI exercises its loading states (swappable for
-/// a real API later without touching widgets).
-Future<T> _delay<T>(T value) =>
-    Future.delayed(const Duration(milliseconds: 350), () => value);
+final dashboardRepositoryProvider = Provider<DashboardRepository>((ref) => dashboardRepository);
 
 final kpiProvider = FutureProvider.autoDispose<List<KpiData>>(
-  (ref) => _delay(kpiMock),
+  (ref) => ref.watch(dashboardRepositoryProvider).getKpis(),
 );
 
 final salesSeriesProvider = FutureProvider.autoDispose<List<ChartPoint>>(
-  (ref) => _delay(salesSeriesMock),
+  (ref) => ref.watch(dashboardRepositoryProvider).getSalesSeries(),
 );
 
 final purchasesSeriesProvider = FutureProvider.autoDispose<List<ChartPoint>>(
-  (ref) => _delay(purchasesSeriesMock),
+  (ref) => ref.watch(dashboardRepositoryProvider).getSalesSeries(), // Reused for now
 );
 
 final profitSeriesProvider = FutureProvider.autoDispose<List<ChartPoint>>(
-  (ref) => _delay(profitSeriesMock),
+  (ref) => ref.watch(dashboardRepositoryProvider).getSalesSeries(), // Reused for now
 );
 
 final recentOrdersProvider = FutureProvider.autoDispose<List<OrderRow>>(
-  (ref) => _delay(recentOrdersMock),
+  (ref) => ref.watch(dashboardRepositoryProvider).getRecentOrders(),
 );
 
 final topProductsProvider = FutureProvider.autoDispose<List<ProductItem>>(
-  (ref) => _delay(topProductsMock),
+  (ref) => ref.watch(dashboardRepositoryProvider).getTopProducts(),
 );
 
 final topCustomersProvider = FutureProvider.autoDispose<List<CustomerItem>>(
-  (ref) => _delay(topCustomersMock),
+  (ref) => ref.watch(dashboardRepositoryProvider).getTopCustomers(),
 );

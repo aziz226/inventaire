@@ -9,6 +9,7 @@ import '../../../../shared/widgets/buttons/primary_button.dart';
 import '../../../../shared/widgets/cards/app_card.dart';
 import '../../../../shared/widgets/inputs/app_text_field.dart';
 import '../../../../shared/widgets/page_header.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 
 /// Minimal local UI state for the preferences form.
 final _notifEmail = StateProvider<bool>((_) => true);
@@ -54,11 +55,15 @@ class SettingsPage extends ConsumerWidget {
   }
 }
 
-class _Profile extends StatelessWidget {
+class _Profile extends ConsumerWidget {
   const _Profile();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(currentUserProvider);
+    final fullName = user?.userMetadata?['full_name'] as String? ?? '';
+    final email = user?.email ?? '';
+
     return AppCard(
       title: 'Profil',
       child: Column(
@@ -76,8 +81,8 @@ class _Profile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Jean Martin', style: AppTextStyles.h4),
-                    Text('admin@daoudy.co', style: AppTextStyles.body),
+                    Text(fullName.isNotEmpty ? fullName : 'Utilisateur', style: AppTextStyles.h4),
+                    Text(email, style: AppTextStyles.body),
                   ],
                 ),
               ),
@@ -92,23 +97,23 @@ class _Profile extends StatelessWidget {
           if (Breakpoints.isMobile(context))
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: const [
-                AppTextField(label: 'Nom complet', hintText: 'Jean Martin'),
-                SizedBox(height: AppSpacing.s16),
-                AppTextField(label: 'E-mail', hintText: 'admin@daoudy.co'),
+              children: [
+                AppTextField(label: 'Nom complet', hintText: fullName),
+                const SizedBox(height: AppSpacing.s16),
+                AppTextField(label: 'E-mail', hintText: email),
               ],
             )
           else
-            const Row(
+            Row(
               children: [
                 Expanded(
                   child: AppTextField(
-                      label: 'Nom complet', hintText: 'Jean Martin'),
+                      label: 'Nom complet', hintText: fullName),
                 ),
-                SizedBox(width: AppSpacing.s16),
+                const SizedBox(width: AppSpacing.s16),
                 Expanded(
                   child: AppTextField(
-                      label: 'E-mail', hintText: 'admin@daoudy.co'),
+                      label: 'E-mail', hintText: email),
                 ),
               ],
             ),
